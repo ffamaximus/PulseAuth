@@ -52,13 +52,14 @@ jobs:
           grep -q "^## ${{ steps.version.outputs.version }}\b" CHANGELOG.md \
             || { echo "::error::CHANGELOG.md has no '## ${{ steps.version.outputs.version }}' section"; exit 1; }
 
-      - name: Setup .NET (8, 9, 10)
+      - name: Setup .NET (8, 9, 10, 11)
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: |
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore PulseAuth.sln

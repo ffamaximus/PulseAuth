@@ -24,6 +24,11 @@
   <!-- ASP.NET Core auth providers are versioned together with the runtime.
        Each TFM group pins to that major version only, preventing a mismatch
        (e.g. net8.0 pulling in a v9 package). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook"        Version="[11.0.0,12.0.0)" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google"          Version="[11.0.0,12.0.0)" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.MicrosoftAccount" Version="[11.0.0,12.0.0)" />
+  </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook"        Version="[10.0.0,11.0.0)" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google"          Version="[10.0.0,11.0.0)" />

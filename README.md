@@ -16,7 +16,9 @@ PulseAuth is a lightweight alternative to Duende IdentityServer designed to be a
 | `PulseAuth.Identity` | Connects PulseAuth to ASP.NET Core Identity (`UserManager`, `SignInManager`) |
 | `PulseAuth.EntityFramework` | EF Core persistent stores (clients, codes, refresh tokens) |
 
-> Each package targets **net8.0**, **net9.0** and **net10.0**.
+> Each package targets **net8.0**, **net9.0**, **net10.0** and **net11.0**. `PulseAuth.EntityFramework` works with
+> **EF Core 8, 9, 10 and 11** on any of them — use whatever EF Core version your database provider supports
+> (e.g. Pomelo MySQL 9 on .NET 10).
 
 ---
 

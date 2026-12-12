@@ -4,6 +4,7 @@ using PulseAuth.Abstractions;
 using PulseAuth.Configuration;
 using PulseAuth.EntityFramework.Abstractions;
 using PulseAuth.EntityFramework.Entities;
+using PulseAuth.EntityFramework.Internal;
 using PulseAuth.Helpers;
 using PulseAuth.Models;
 
@@ -96,10 +97,10 @@ public class EfRefreshTokenStore : IRefreshTokenStore
         var (hashed, legacy) = GrantKeyHelper.LegacyCandidates(token);
         await _db.RefreshTokens
             .Where(t => t.Key == hashed || t.Key == legacy)
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(t => t.IsConsumed, true)
+            .ExecuteUpdateCompatAsync(s => s
+                .Set(t => t.IsConsumed, true)
                 // Revoked tokens must never fall inside the rotation reuse grace window.
-                .SetProperty(t => t.ExpiresAt, t => t.ExpiresAt > now ? now : t.ExpiresAt), ct);
+                .Set(t => t.ExpiresAt, t => t.ExpiresAt > now ? now : t.ExpiresAt), ct);
     }
 
     /// <summary>
@@ -117,15 +118,15 @@ public class EfRefreshTokenStore : IRefreshTokenStore
             var graceUntil = DateTime.UtcNow.Add(reuseGracePeriod);
             affected = await _db.RefreshTokens
                 .Where(t => (t.Key == hashed || t.Key == legacy) && !t.IsConsumed)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(t => t.IsConsumed, true)
-                    .SetProperty(t => t.ExpiresAt, graceUntil), ct);
+                .ExecuteUpdateCompatAsync(s => s
+                    .Set(t => t.IsConsumed, true)
+                    .Set(t => t.ExpiresAt, graceUntil), ct);
         }
         else
         {
             affected = await _db.RefreshTokens
                 .Where(t => (t.Key == hashed || t.Key == legacy) && !t.IsConsumed)
-                .ExecuteUpdateAsync(s => s.SetProperty(t => t.IsConsumed, true), ct);
+                .ExecuteUpdateCompatAsync(s => s.Set(t => t.IsConsumed, true), ct);
         }
 
         return affected == 1;
@@ -144,9 +145,9 @@ public class EfRefreshTokenStore : IRefreshTokenStore
         await _db.RefreshTokens
             .Where(t => t.SubjectId == subjectId && t.ClientId == clientId &&
                         (!t.IsConsumed || t.ExpiresAt > now))
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(t => t.IsConsumed, true)
-                .SetProperty(t => t.ExpiresAt, t => t.ExpiresAt > now ? now : t.ExpiresAt), ct);
+            .ExecuteUpdateCompatAsync(s => s
+                .Set(t => t.IsConsumed, true)
+                .Set(t => t.ExpiresAt, t => t.ExpiresAt > now ? now : t.ExpiresAt), ct);
     }
 
     /// <summary>
@@ -163,7 +164,7 @@ public class EfRefreshTokenStore : IRefreshTokenStore
         await _db.RefreshTokens
             .Where(t => (!t.IsConsumed && t.ExpiresAt < cutoff) ||
                         (t.IsConsumed && t.ExpiresAt < consumedCutoff))
-            .ExecuteDeleteAsync(ct);
+            .ExecuteDeleteCompatAsync(ct);
     }
 
     /// <summary>
@@ -196,9 +197,9 @@ public class EfRefreshTokenStore : IRefreshTokenStore
             var keys = chunk.ToList();
             revoked += await _db.RefreshTokens
                 .Where(t => keys.Contains(t.Key) && (!t.IsConsumed || t.ExpiresAt > now))
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(t => t.IsConsumed, true)
-                    .SetProperty(t => t.ExpiresAt, t => t.ExpiresAt > now ? now : t.ExpiresAt), ct);
+                .ExecuteUpdateCompatAsync(s => s
+                    .Set(t => t.IsConsumed, true)
+                    .Set(t => t.ExpiresAt, t => t.ExpiresAt > now ? now : t.ExpiresAt), ct);
         }
 
         return revoked;

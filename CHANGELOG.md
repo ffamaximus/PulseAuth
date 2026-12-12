@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.5.0 — 2026-12-12
+
+.NET 11 support and an EF Core compatibility fix. No database migration and no API changes compared to 1.4.0 / 1.4.1.
+
+### Added
+- **.NET 11**: every package now also targets `net11.0`; `net8.0`, `net9.0` and `net10.0` are unchanged.
+  On `net11.0` the social login providers use `Microsoft.AspNetCore.Authentication.*` 11.x.
+- `PulseAuth.EntityFramework` is tested against EF Core 11, besides 8, 9 and 10. The core tests, which only
+  ran on `net8.0`, now run on every target framework.
+
+### Fixes
+- **`PulseAuth.EntityFramework` works with EF Core 8, 9 and 10 on any target framework.** 1.4.1 made the
+  `net10.0` build require EF Core 10, which broke .NET 10 apps whose database provider is still on
+  EF Core 9 (e.g. **Pomelo MySQL 9**: NU1605 package downgrade on
+  `Microsoft.AspNetCore.Identity.EntityFrameworkCore`). The package is again compiled against an
+  EF Core 8 baseline for every target framework, and the bulk operations whose binary shape changed
+  in EF Core 10 (`ExecuteUpdate` / `ExecuteDelete`) are bound to the installed EF Core version at
+  runtime — same single-statement SQL, no `MissingMethodException` on EF Core 10.
+- Apps upgrading from 1.4.1 can go back to their provider's EF Core version
+  (e.g. `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 9.x with Pomelo 9).
+- The EF store tests now run against EF Core 8, 9 and 10.
+
 ## 1.4.1 — 2026-10-05
 
 Fix release for .NET 10 / EF Core 10. No database migration and no API changes compared to 1.4.0.

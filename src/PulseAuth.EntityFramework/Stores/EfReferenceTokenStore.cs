@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PulseAuth.Abstractions;
 using PulseAuth.EntityFramework.Abstractions;
 using PulseAuth.EntityFramework.Entities;
+using PulseAuth.EntityFramework.Internal;
 using PulseAuth.Helpers;
 using PulseAuth.Models;
 
@@ -46,19 +47,19 @@ public class EfReferenceTokenStore : IReferenceTokenStore
     public async Task RemoveAsync(string handle, CancellationToken ct = default)
     {
         var key = GrantKeyHelper.ToStorageKey(handle);
-        await _db.ReferenceTokens.Where(t => t.Key == key).ExecuteDeleteAsync(ct);
+        await _db.ReferenceTokens.Where(t => t.Key == key).ExecuteDeleteCompatAsync(ct);
     }
 
     /// <inheritdoc />
     public async Task RemoveBySubjectAsync(string subjectId, string clientId, CancellationToken ct = default)
         => await _db.ReferenceTokens
             .Where(t => t.SubjectId == subjectId && t.ClientId == clientId)
-            .ExecuteDeleteAsync(ct);
+            .ExecuteDeleteCompatAsync(ct);
 
     /// <inheritdoc />
     public async Task RemoveExpiredAsync(CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
-        await _db.ReferenceTokens.Where(t => t.ExpiresAt < now).ExecuteDeleteAsync(ct);
+        await _db.ReferenceTokens.Where(t => t.ExpiresAt < now).ExecuteDeleteCompatAsync(ct);
     }
 }

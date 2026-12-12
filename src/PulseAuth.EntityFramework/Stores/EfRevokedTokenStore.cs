@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PulseAuth.Abstractions;
 using PulseAuth.EntityFramework.Abstractions;
 using PulseAuth.EntityFramework.Entities;
+using PulseAuth.EntityFramework.Internal;
 
 namespace PulseAuth.EntityFramework.Stores;
 
@@ -19,7 +20,7 @@ public class EfRevokedTokenStore : IRevokedTokenStore
         // Idempotent: extend an existing entry instead of failing on the primary key.
         var updated = await _db.RevokedTokens
             .Where(t => t.Key == tokenId && t.ExpiresAt < expiresAt)
-            .ExecuteUpdateAsync(s => s.SetProperty(t => t.ExpiresAt, expiresAt), ct);
+            .ExecuteUpdateCompatAsync(s => s.Set(t => t.ExpiresAt, expiresAt), ct);
         if (updated > 0 || await _db.RevokedTokens.AnyAsync(t => t.Key == tokenId, ct))
             return;
 
@@ -45,6 +46,6 @@ public class EfRevokedTokenStore : IRevokedTokenStore
     public async Task RemoveExpiredAsync(CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
-        await _db.RevokedTokens.Where(t => t.ExpiresAt <= now).ExecuteDeleteAsync(ct);
+        await _db.RevokedTokens.Where(t => t.ExpiresAt <= now).ExecuteDeleteCompatAsync(ct);
     }
 }

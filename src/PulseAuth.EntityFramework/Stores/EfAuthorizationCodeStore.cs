@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PulseAuth.Abstractions;
 using PulseAuth.EntityFramework.Abstractions;
 using PulseAuth.EntityFramework.Entities;
+using PulseAuth.EntityFramework.Internal;
 using PulseAuth.Helpers;
 using PulseAuth.Models;
 
@@ -95,7 +96,7 @@ public class EfAuthorizationCodeStore : IAuthorizationCodeStore
         var (hashed, legacy) = GrantKeyHelper.LegacyCandidates(code);
         await _db.AuthorizationCodes
             .Where(c => c.Key == hashed || c.Key == legacy)
-            .ExecuteUpdateAsync(s => s.SetProperty(c => c.IsConsumed, true), ct);
+            .ExecuteUpdateCompatAsync(s => s.Set(c => c.IsConsumed, true), ct);
     }
 
     /// <summary>
@@ -108,7 +109,7 @@ public class EfAuthorizationCodeStore : IAuthorizationCodeStore
         var (hashed, legacy) = GrantKeyHelper.LegacyCandidates(code);
         var affected = await _db.AuthorizationCodes
             .Where(c => (c.Key == hashed || c.Key == legacy) && !c.IsConsumed)
-            .ExecuteUpdateAsync(s => s.SetProperty(c => c.IsConsumed, true), ct);
+            .ExecuteUpdateCompatAsync(s => s.Set(c => c.IsConsumed, true), ct);
 
         return affected == 1;
     }
@@ -124,6 +125,6 @@ public class EfAuthorizationCodeStore : IAuthorizationCodeStore
         await _db.AuthorizationCodes
             // Consumed codes are kept until they expire so a replay is detected as code reuse.
             .Where(c => c.ExpiresAt < cutoff)
-            .ExecuteDeleteAsync(ct);
+            .ExecuteDeleteCompatAsync(ct);
     }
 }

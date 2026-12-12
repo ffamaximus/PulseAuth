@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PulseAuth.Abstractions;
 using PulseAuth.EntityFramework.Abstractions;
 using PulseAuth.EntityFramework.Entities;
+using PulseAuth.EntityFramework.Internal;
 using PulseAuth.Models;
 
 namespace PulseAuth.EntityFramework.Stores;
@@ -52,7 +53,7 @@ public class EfConsentStore : IConsentStore
     public async Task RemoveAsync(string subjectId, string clientId, CancellationToken ct = default)
         => await _db.Consents
             .Where(c => c.SubjectId == subjectId && c.ClientId == clientId)
-            .ExecuteDeleteAsync(ct);
+            .ExecuteDeleteCompatAsync(ct);
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Consent>> GetBySubjectAsync(string subjectId, CancellationToken ct = default)
